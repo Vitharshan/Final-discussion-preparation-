@@ -123,8 +123,9 @@
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
+    // YOUR EXACT CONFIGURATION
     const firebaseConfig = {
-      apiKey: "AIzaSyB9zkaWSnT9nY-1OZZ98VoJ0kpjJ_LyCmo",
+      apiKey: "AIzaSyB9zkaWSnT9nY-1OZZ98Voj0kpjJ_LyCmo",
       authDomain: "final-year-60a79.firebaseapp.com",
       projectId: "final-year-60a79",
       storageBucket: "final-year-60a79.firebasestorage.app",
@@ -156,7 +157,6 @@
     });
 
     window.handleLogin = async function() {
-      // .trim() removes any invisible spaces automatically
       const email = document.getElementById('login-email').value.trim();
       const pass = document.getElementById('login-pass').value.trim();
       const err = document.getElementById('login-error');
@@ -174,7 +174,6 @@
         await signInWithEmailAndPassword(auth, email, pass);
         btn.innerText = "INITIALIZE PROTOCOL";
       } catch (error) {
-        // This will print the EXACT reason Firebase is blocking it
         err.innerText = "Error: " + error.code;
         err.classList.remove('hidden');
         btn.innerText = "INITIALIZE PROTOCOL";
