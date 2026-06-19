@@ -36,7 +36,7 @@
           <label class="block text-[10px] uppercase text-slate-500 font-bold mb-1">Passcode</label>
           <input type="password" id="login-pass" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 text-sm focus:outline-none focus:border-cyan-500">
         </div>
-        <p id="login-error" class="text-rose-400 text-[11px] text-center hidden"></p>
+        <p id="login-error" class="text-rose-400 text-[11px] text-center hidden font-mono"></p>
         <button onclick="window.handleLogin()" id="login-btn" class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold py-3 rounded-xl text-sm transition-all active:scale-95 shadow-lg shadow-cyan-500/20">
           INITIALIZE PROTOCOL
         </button>
@@ -123,7 +123,6 @@
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-    // YOUR ACTUAL FIREBASE CONFIGURATION
     const firebaseConfig = {
       apiKey: "AIzaSyB9zkaWSnT9nY-1OZZ98VoJ0kpjJ_LyCmo",
       authDomain: "final-year-60a79.firebaseapp.com",
@@ -143,27 +142,31 @@
     let currentEditingId = null;
     let unsubscribeFirestore = null;
 
-    // --- AUTHENTICATION LOGIC ---
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        // User is logged in
         document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('app-container').classList.remove('hidden');
         startDatabaseSync();
         updateCountdown();
       } else {
-        // User is logged out
         document.getElementById('login-screen').classList.remove('hidden');
         document.getElementById('app-container').classList.add('hidden');
-        if (unsubscribeFirestore) unsubscribeFirestore(); // Stop syncing data
+        if (unsubscribeFirestore) unsubscribeFirestore();
       }
     });
 
     window.handleLogin = async function() {
-      const email = document.getElementById('login-email').value;
-      const pass = document.getElementById('login-pass').value;
+      // .trim() removes any invisible spaces automatically
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
       const err = document.getElementById('login-error');
       const btn = document.getElementById('login-btn');
+      
+      if (!email || !pass) {
+         err.innerText = "Please enter both Email and Passcode.";
+         err.classList.remove('hidden');
+         return;
+      }
       
       try {
         err.classList.add('hidden');
@@ -171,7 +174,8 @@
         await signInWithEmailAndPassword(auth, email, pass);
         btn.innerText = "INITIALIZE PROTOCOL";
       } catch (error) {
-        err.innerText = "Invalid Access ID or Passcode.";
+        // This will print the EXACT reason Firebase is blocking it
+        err.innerText = "Error: " + error.code;
         err.classList.remove('hidden');
         btn.innerText = "INITIALIZE PROTOCOL";
       }
@@ -181,7 +185,6 @@
       await signOut(auth);
     }
 
-    // --- INITIAL DATA SEED ---
     const initialTimetableData = [
       { id: 1, day: 1, session: "morning", cat: "Med Long", title: "Chest pain", user: "", done: false },
       { id: 2, day: 1, session: "morning", cat: "Med Long", title: "Heart failure", user: "", done: false },
@@ -436,7 +439,6 @@
       { id: 229, day: 23, session: "afternoon", cat: "Surg Short", title: "Mock Presentation: Rapid Spotter Review", user: "Group", done: false }
     ];
 
-    // --- DATABASE & UI LOGIC ---
     function startDatabaseSync() {
       unsubscribeFirestore = onSnapshot(docRef, (documentSnapshot) => {
         if (documentSnapshot.exists()) {
@@ -446,7 +448,6 @@
           renderTimeline();
           calculateProgress();
         } else {
-          // Push initial timeline data if database is totally empty
           pushToFirebase(initialTimetableData);
         }
       });
@@ -544,7 +545,6 @@
             el.className = `flex justify-between p-2 rounded-lg border text-xs cursor-grab mb-1 ${item.done ? 'bg-slate-950 text-slate-500' : 'bg-slate-800 text-slate-200'}`;
             el.setAttribute('data-id', item.id);
             
-            // Build dynamic text context labels for colored subject layout categorization
             let catBadgeColor = "text-slate-400 border-slate-800 bg-slate-950";
             if(item.cat.includes("Paed")) catBadgeColor = "text-amber-400 border-amber-900/30 bg-amber-950/20";
             if(item.cat.includes("Med")) catBadgeColor = "text-blue-400 border-blue-900/30 bg-blue-950/20";
@@ -590,7 +590,6 @@
                 targetItem.day = tDay;
                 targetItem.session = tSess;
                 
-                // Re-sort state to match DOM
                 const itemIdsInZone = Array.from(evt.to.children).map(el => parseInt(el.getAttribute('data-id')));
                 const alternativeItems = state.filter(t => !(t.day === tDay && t.session === tSess));
                 const zoneItemsSorted = itemIdsInZone.map(id => state.find(t => t.id === id)).filter(Boolean);
